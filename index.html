@@ -69,8 +69,8 @@ textarea{min-height:120px;resize:vertical}
 
 <div id="pa">
 <section class="card">
-<div class="g"><label class="f"><span>কতদিনের ঔষধ (দিন)</span><input id="days" type="number" inputmode="numeric" min="1"></label>
-<label class="f"><span>দোকানের কমিশন (%)</span><input id="com" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="যেমন 10"></label></div>
+<div class="g"><label class="f"><span>কতদিনের ঔষধ (দিন)</span><input id="days" type="text" inputmode="numeric"></label>
+<label class="f"><span>দোকানের কমিশন (%)</span><input id="com" type="text" inputmode="decimal" placeholder="যেমন 10"></label></div>
 <div class="ln"><span>ঔষধ <b id="sN">0</b> টি · মোট দাম</span><b id="sSub">৳0</b></div>
 <div class="ln" id="cr"><span>কমিশন বাদ</span><b id="sCom">−৳0</b></div>
 <div class="ln big"><span>দিতে হবে</span><b id="sNet">৳0</b></div>
@@ -80,14 +80,15 @@ textarea{min-height:120px;resize:vertical}
 
 <button class="btn alt full" id="tg" type="button" style="margin-bottom:10px">+ নতুন ঔষধ যোগ করুন</button>
 <section class="card" id="addc" hidden><div class="add">
-<label class="f" style="flex-basis:100%"><span>ঔষধের নাম ও শক্তি</span><input id="aName" placeholder="যেমন: Napa 500mg" autocomplete="off"></label>
+<label class="f" style="flex-basis:100%"><span>ঔষধের নাম ও শক্তি</span><div style="display:flex;gap:8px"><input id="aName" placeholder="যেমন: Napa 500mg" autocomplete="off"><button class="btn alt" id="aPr" type="button" style="flex:none">💲 দাম</button></div></label>
 <label class="f"><span>কার জন্য</span><select id="aMember"></select></label>
-<label class="f sm"><span>দৈনিক</span><input id="aDaily" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
-<label class="f sm"><span>মোট (ফাঁকা = অটো)</span><input id="aQty" type="number" inputmode="decimal" min="0" step="any"></label>
+<label class="f sm"><span>দৈনিক</span><input id="aDaily" type="text" inputmode="decimal" value="1"></label>
+<label class="f sm"><span>মোট (ফাঁকা = অটো)</span><input id="aQty" type="text" inputmode="decimal"></label>
 <label class="f sm"><span>একক</span><select id="aUnit"></select></label>
-<label class="f sm"><span>দর ৳</span><input id="aRate" type="number" inputmode="decimal" min="0" step="any"></label>
+<label class="f sm"><span>দর ৳</span><input id="aRate" type="text" inputmode="decimal"></label>
 <button class="btn full" id="aGo" type="button">যোগ করুন</button></div></section>
 
+<div class="card" id="prr" hidden></div>
 <div class="chips" id="chips" role="group" aria-label="সদস্য অনুযায়ী দেখুন"></div>
 <div id="list"></div>
 
@@ -122,7 +123,7 @@ var S={days:10,com:0,theme:'',filter:'সব',mode:'a',price:false,open:{},items
 var $=function(i){return document.getElementById(i)};
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function num(v){var n=parseFloat(v);return isFinite(n)&&n>=0?n:0}
+function num(v){v=String(v==null?'':v).replace(/[\u09E6-\u09EF]/g,function(d){return d.charCodeAt(0)-0x09E6});var n=parseFloat(v);return isFinite(n)&&n>=0?n:0}
 function rd(n){return String(Math.round(n))}
 function fmt(n){return String(Math.round(n*100)/100)}
 function calc(it){return Math.ceil(it.daily*S.days*100)/100}
@@ -139,24 +140,25 @@ function sel(){return sorted().filter(function(x){return x.on})}
 function sub(){return sel().reduce(function(s,x){return s+x.qty*x.rate},0)}
 function net(){return Math.round(sub()*(1-S.com/100))}
 
-var ready=false,st,bt,dirty=false,upd=0,busy=false,CFG={url:'',key:'',linked:false},LK='medpwa-v1';
+var ready=false,st,bt,dirty=false,touched=false,upd=0,busy=false,CFG={url:'',key:'',linked:false},LK='medpwa-v1';
 function seed(){var D=[['নিজ','Tofacit xr',1,60,1],['নিজ','Salazine 500mg',4,5.2,1],['বাবা','Pantobex 20mg',2],['বাবা','Odrel 75',1],['বাবা','Atasin 40mg',1],['বাবা','Metazine MR 35mg',2],['বাবা','Nitrin SR 2.6mg',1],['বাবা','Arbitel Plus 40mg',1],['বাবা','Cardizem 30mg',2],['বাবা','Monocast 10mg',1],['মা','Lijenta M 2.5/500mg',1,13,1],['মা','Mirotiv 5mg',1,20,1],['মা','Sanbur 30mg',1,12,1],['ইমন','Suba I 65mg',1],['ইমন','Alcet 5mg',2],['ইমন','Clindax B gel',1,0,0,1]];
 S.items=D.map(function(r){return mk(r[0],r[1],r[2],r[3],!!r[4],r[5])})}
-function persist(){try{localStorage.setItem(LK,JSON.stringify({d:{days:S.days,com:S.com,theme:S.theme,items:S.items,history:S.history},upd:upd,dirty:dirty,cfg:CFG}))}catch(e){}}
+function persist(){try{localStorage.setItem(LK,JSON.stringify({d:{days:S.days,com:S.com,theme:S.theme,items:S.items,history:S.history},upd:upd,dirty:dirty,t:touched,cfg:CFG}))}catch(e){}}
 function setStatus(t){$('st').textContent=t}
 function status(){setStatus(!CFG.url?'ℹ শুধু এই ডিভাইসে সংরক্ষিত। ⚙ চেপে গুগল শিট যুক্ত করুন':!navigator.onLine?'⚠ অফলাইন — বদল জমা আছে, নেট পেলে সিংক হবে':dirty?'সিংক বাকি…':'✓ গুগল শিটের সাথে সিংক হয়েছে')}
 function load(){var r=null;try{r=JSON.parse(localStorage.getItem(LK))}catch(e){}
-if(r&&r.d){S.days=r.d.days;S.com=r.d.com||0;S.theme=r.d.theme||'';S.items=r.d.items;S.history=r.d.history||[];upd=r.upd||0;dirty=!!r.dirty;CFG=r.cfg||CFG}else{seed();upd=Date.now();dirty=true}
+if(r&&r.d){S.days=r.d.days;S.com=r.d.com||0;S.theme=r.d.theme||'';S.items=r.d.items;S.history=r.d.history||[];upd=r.upd||0;dirty=!!r.dirty;touched=!!r.t;CFG=r.cfg||CFG}else{seed();upd=Date.now();dirty=true}
 $('cu').value=CFG.url;$('ck').value=CFG.key;init();persist();sync()}
 function init(){$('aMember').innerHTML=opts(M);$('aUnit').innerHTML=opts(U);$('days').value=S.days;$('com').value=S.com||'';$('mode').value=S.mode;$('pr').checked=!!S.price;$('hd').value=today();
 theme();render();renderHL();renderH();ready=true;status()}
-function save(){if(!ready)return;upd=Date.now();dirty=true;persist();status();clearTimeout(st);st=setTimeout(sync,1500)}
+function save(){if(!ready)return;upd=Date.now();dirty=true;touched=true;persist();status();clearTimeout(st);st=setTimeout(sync,1500)}
 function api(action,extra){var b=Object.assign({key:CFG.key,action:action},extra||{});
 return fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'ব্যর্থ');return j})}
 function applyS(d,sv){S.days=d.days;S.com=d.com||0;S.theme=d.theme||'';S.items=d.items;S.history=d.history||[];upd=sv;dirty=false;ready=false;init()}
 function sync(){if(!CFG.url||!CFG.key||!navigator.onLine||busy||!ready)return;busy=true;setStatus('সিংক হচ্ছে…');
-api('get').then(function(j){var sv=j.updatedAt||0,first=!CFG.linked;
-if(sv>upd||(first&&j.data.items.length)){applyS(j.data,sv);return}
+api('get').then(function(j){var sv=j.updatedAt||0,first=!CFG.linked,has=j.data.items.length,pull=!dirty&&(sv>upd||(first&&has));
+if(first&&has&&dirty)pull=!touched||!confirm('এই ডিভাইসের তালিকা দিয়ে গুগল শিটের তালিকা বদলে দেবেন?\n\nOK = এই ডিভাইসের তালিকা রাখুন\nCancel = গুগল শিটের তালিকা নিন');
+if(pull){applyS(j.data,sv);return}
 if(dirty){var u=upd;return api('save',{data:{days:S.days,com:S.com,theme:S.theme,items:S.items,history:S.history,updatedAt:u}}).then(function(){if(upd===u)dirty=false;clearTimeout(bt);bt=setTimeout(function(){api('backup').catch(function(){})},12000)})}
 }).then(function(){busy=false;CFG.linked=true;persist();status();if(dirty)st=setTimeout(sync,1500)},function(e){busy=false;setStatus('সিংক হয়নি: '+(e&&e.message||e)+' — পরে আবার চেষ্টা হবে')})}
 window.addEventListener('online',sync);window.addEventListener('offline',status);
@@ -168,12 +170,12 @@ $('cn').addEventListener('click',function(){if(!CFG.url){toast('আগে লি
 function theme(){var r=document.documentElement;if(S.theme)r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');$('th').textContent=S.theme==='dark'?'🌙':S.theme==='light'?'☀️':'🌓'}
 $('th').addEventListener('click',function(){S.theme=S.theme===''?'light':S.theme==='light'?'dark':'';theme();toast(S.theme==='dark'?'ডার্ক মোড':S.theme==='light'?'ডে মোড':'স্বয়ংক্রিয় মোড');save()});
 
-function ed(it){var n=function(f,v){return '<input type="number" inputmode="decimal" min="0" step="any" data-f="'+f+'" value="'+v+'">'};
+function ed(it){var n=function(f,v){return '<input type="text" inputmode="decimal" data-f="'+f+'" value="'+v+'">'};
 return '<div class="ed"><label class="f" style="flex-basis:100%"><span>নাম</span><input data-f="name" value="'+esc(it.name)+'"></label>'
 +'<label class="f"><span>কার জন্য</span><select data-f="member">'+opts(M,it.member)+'</select></label>'
 +'<label class="f sm"><span>দৈনিক</span>'+n('daily',it.daily)+'</label><label class="f sm"><span>মোট</span>'+n('qty',it.qty)+'</label>'
 +'<label class="f sm"><span>একক</span><select data-f="unit">'+opts(U,it.unit)+'</select></label><label class="f sm"><span>দর ৳</span>'+n('rate',it.rate||'')+'</label>'
-+'<button class="btn alt" data-act="del" type="button">মুছুন</button></div>'}
++'<button class="btn alt" data-act="pr" type="button">💲 দাম খুঁজুন</button><button class="btn alt" data-act="del" type="button">মুছুন</button></div>'}
 function sm(it){return it.member+' · '+fmt(it.qty)+' '+it.unit}
 function row(it,no){return '<div class="rw'+(it.on?'':' off')+'" data-id="'+it.id+'"><div class="rh"><input type="checkbox" data-f="on"'+(it.on?' checked':'')+' aria-label="তালিকায় নিন"><div class="rn" data-act="x"><b>'+(it.on?no+'. ':'')+esc(it.name)+'</b><small>'+sm(it)+'</small></div><span class="rp">'+(it.rate?'৳'+rd(it.qty*it.rate):'')+'</span></div>'+(S.open[it.id]?ed(it):'')+'</div>'}
 function render(){var no={};sel().forEach(function(x,i){no[x.id]=i+1});
@@ -197,15 +199,16 @@ function copy(){var t=text();if(!t)return;function fb(){var a=$('out');a.removeA
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('কপি হয়েছে')},fb)}else fb()}
 
 function find(el){var r=el.closest('.rw');if(!r)return null;var id=r.dataset.id;return{row:r,it:S.items.filter(function(x){return x.id===id})[0]}}
-function upd(c){var it=c.it;c.row.querySelector('small').textContent=sm(it);c.row.querySelector('.rp').textContent=it.rate?'৳'+rd(it.qty*it.rate):''}
+function rowUpd(c){var it=c.it;c.row.querySelector('small').textContent=sm(it);c.row.querySelector('.rp').textContent=it.rate?'৳'+rd(it.qty*it.rate):''}
 $('list').addEventListener('input',function(e){var f=e.target.dataset.f,c=find(e.target);if(!c||!c.it||!f||f==='on'||f==='member'||f==='unit')return;var it=c.it,v=e.target.value;
 if(f==='name')it.name=v;else if(f==='daily'){it.daily=num(v);it.manual=false;it.qty=calc(it);c.row.querySelector('[data-f=qty]').value=it.qty}else if(f==='qty'){it.qty=num(v);it.manual=true}else if(f==='rate')it.rate=num(v);
-upd(c);summary()});
+rowUpd(c);summary()});
 $('list').addEventListener('change',function(e){var f=e.target.dataset.f,c=find(e.target);if(!c||!c.it)return;
-if(f==='on'){c.it.on=e.target.checked;render()}else if(f==='member'){c.it.member=e.target.value;render()}else if(f==='unit'){c.it.unit=e.target.value;upd(c);summary()}});
+if(f==='on'){c.it.on=e.target.checked;render()}else if(f==='member'){c.it.member=e.target.value;render()}else if(f==='unit'){c.it.unit=e.target.value;rowUpd(c);summary()}});
 $('list').addEventListener('click',function(e){
 if(e.target.id==='seedBtn'){seed();upd=Date.now();render();save();return}
 var a=e.target.closest('[data-act]');if(!a)return;var c=find(a);if(!c)return;
+if(a.dataset.act==='pr'){plook(c.it.name,c.it.id);return}
 if(a.dataset.act==='del'){S.items=S.items.filter(function(x){return x!==c.it});delete S.open[c.it.id]}else S.open[c.it.id]=!S.open[c.it.id];render()});
 $('chips').addEventListener('click',function(e){if(e.target.dataset.m){S.filter=e.target.dataset.m;render()}});
 $('days').addEventListener('input',function(){S.days=Math.max(1,Math.round(num($('days').value)))||1;S.items.forEach(function(x){if(!x.manual)x.qty=calc(x)});render()});
@@ -225,7 +228,7 @@ document.querySelector('.tabs').addEventListener('click',function(e){var t=e.tar
 document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});$('pa').hidden=t!=='a';$('pb').hidden=t!=='b';$('bar').hidden=t!=='a'});
 
 // হিস্টোরি
-function renderHL(){$('hl').innerHTML=HL.map(function(l,i){return '<div class="hr" data-i="'+i+'"><input list="dl" data-h="name" placeholder="ঔষধ বেছে নিন" value="'+esc(l.name)+'" autocomplete="off"><input type="number" inputmode="decimal" min="0" step="any" data-h="qty" placeholder="পরিমাণ" value="'+l.qty+'"><input type="number" inputmode="decimal" min="0" step="any" data-h="price" placeholder="দাম ৳" value="'+l.price+'"><button class="del" type="button" data-h="rm" aria-label="বাদ দিন">✕</button></div>'}).join('');hsum()}
+function renderHL(){$('hl').innerHTML=HL.map(function(l,i){return '<div class="hr" data-i="'+i+'"><input list="dl" data-h="name" placeholder="ঔষধ বেছে নিন" value="'+esc(l.name)+'" autocomplete="off"><input type="text" inputmode="decimal" data-h="qty" placeholder="পরিমাণ" value="'+l.qty+'"><input type="text" inputmode="decimal" data-h="price" placeholder="দাম ৳" value="'+l.price+'"><button class="del" type="button" data-h="rm" aria-label="বাদ দিন">✕</button></div>'}).join('');hsum()}
 function hsum(){$('hSum').textContent='৳'+rd(HL.reduce(function(s,l){return s+num(l.price)},0))}
 $('hl').addEventListener('input',function(e){var k=e.target.dataset.h,r=e.target.closest('.hr');if(!k||k==='rm'||!r)return;HL[r.dataset.i][k]=e.target.value;hsum()});
 $('hl').addEventListener('click',function(e){if(e.target.dataset.h==='rm'){HL.splice(e.target.closest('.hr').dataset.i,1);if(!HL.length)HL=[{name:'',qty:'',price:''}];renderHL()}});
@@ -242,6 +245,15 @@ $('hList').addEventListener('click',function(e){var id=e.target.dataset.del;if(!
 if(b.dataset.s){S.history=S.history.filter(function(x){return x.id!==id});renderH();save()}else{b.dataset.s=1;b.textContent='নিশ্চিত? আবার চাপুন';setTimeout(function(){b.textContent='মুছুন';delete b.dataset.s},3000)}});
 
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
+// দাম খোঁজা (গুগল শিটের "মূল্য-তালিকা" ট্যাব থেকে)
+var PR=[],PT=null;
+function plook(q,target){if(!q.trim()){toast('আগে ঔষধের নাম লিখুন');return}if(!CFG.url||!navigator.onLine){toast('দাম খুঁজতে নেট ও গুগল শিটের সংযোগ লাগবে');return}
+PT=target;var b=$('prr');b.hidden=false;b.textContent='খোঁজা হচ্ছে…';b.scrollIntoView({block:'nearest'});
+api('price',{q:q.trim()}).then(function(j){PR=j.rows||[];b.innerHTML=(PR.length?'<div class="mu">একটা বেছে নিন (দাম প্রতি পিস, বছরভেদে বদলাতে পারে):</div>'+PR.map(function(r,i){return '<button type="button" class="btn alt full" data-i="'+i+'" style="text-align:left;justify-content:flex-start;margin-bottom:6px">'+esc((r.name+' '+r.strength).trim())+' · '+esc(r.mfr)+(r.unit?' · ৳'+r.unit:' · দাম পাওয়া যায়নি')+'</button>'}).join(''):'<div class="mu">কিছু পাওয়া যায়নি। নিজে দাম লিখুন।</div>')+'<button type="button" class="btn alt full" data-i="x">বন্ধ করুন</button>'},function(e){b.innerHTML='<div class="mu">খোঁজা যায়নি: '+esc(e&&e.message||e)+'</div><button type="button" class="btn alt full" data-i="x">বন্ধ করুন</button>'})}
+$('aPr').addEventListener('click',function(){plook($('aName').value,'new')});
+$('prr').addEventListener('click',function(e){var i=e.target.dataset.i;if(i==null)return;$('prr').hidden=true;if(i==='x')return;var r=PR[+i];
+if(PT==='new'){$('aName').value=(r.name+' '+r.strength).trim();if(r.unit)$('aRate').value=r.unit}else{var it=S.items.filter(function(x){return x.id===PT})[0];if(it&&r.unit){it.rate=r.unit;render();save()}}toast(r.unit?'দাম বসেছে: ৳'+r.unit:'দাম পাওয়া যায়নি, নিজে লিখুন')});
+
 load();
 </script>
 </body>
