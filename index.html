@@ -64,7 +64,8 @@ textarea{min-height:120px;resize:vertical}
 <section class="card" id="sc" hidden><h2>গুগল শিটের সাথে যুক্ত করুন</h2>
 <label class="f" style="display:block;margin-bottom:8px"><span>Apps Script Web app লিংক</span><input id="cu" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
 <label class="f" style="display:block;margin-bottom:8px"><span>গোপন কোড (Code.gs-এ যা দিয়েছেন)</span><input id="ck" type="password" autocomplete="off"></label>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cs" type="button">সংরক্ষণ ও সিংক</button><button class="btn alt" id="cn" type="button">এখনই সিংক</button></div></section>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cs" type="button">সংরক্ষণ ও সিংক</button><button class="btn alt" id="cn" type="button">এখনই সিংক</button></div>
+<div style="margin-top:10px"><button class="btn alt full" id="rst" type="button">⏪ ব্যাকআপ থেকে ফিরিয়ে আনুন</button><div id="rsb" hidden style="margin-top:8px"><select id="rsl"></select><button class="btn full" id="rsg" type="button" style="margin-top:6px">এই ব্যাকআপ ফিরান</button></div></div></section>
 <div class="tabs"><button type="button" data-t="a" aria-pressed="true">তালিকা</button><button type="button" data-t="b" aria-pressed="false">হিস্টোরি</button></div>
 
 <div id="pa">
@@ -119,7 +120,7 @@ textarea{min-height:120px;resize:vertical}
 var M=['নিজ','বাবা','মা','ইমন','আরিফা','অন্যান্য'],U=['টি','পাতা','বোতল','টিউব','ml'];
 var BM=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 var W='শূন্য,এক,দুই,তিন,চার,পাঁচ,ছয়,সাত,আট,নয়,দশ,এগারো,বারো,তেরো,চৌদ্দ,পনেরো,ষোল,সতেরো,আঠারো,উনিশ,বিশ,একুশ,বাইশ,তেইশ,চব্বিশ,পঁচিশ,ছাব্বিশ,সাতাশ,আটাশ,ঊনত্রিশ,ত্রিশ,একত্রিশ,বত্রিশ,তেত্রিশ,চৌত্রিশ,পঁয়ত্রিশ,ছত্রিশ,সাঁইত্রিশ,আটত্রিশ,ঊনচল্লিশ,চল্লিশ,একচল্লিশ,বিয়াল্লিশ,তেতাল্লিশ,চুয়াল্লিশ,পঁয়তাল্লিশ,ছেচল্লিশ,সাতচল্লিশ,আটচল্লিশ,ঊনপঞ্চাশ,পঞ্চাশ,একান্ন,বাহান্ন,তিপ্পান্ন,চুয়ান্ন,পঞ্চান্ন,ছাপ্পান্ন,সাতান্ন,আটান্ন,ঊনষাট,ষাট,একষট্টি,বাষট্টি,তেষট্টি,চৌষট্টি,পঁয়ষট্টি,ছেষট্টি,সাতষট্টি,আটষট্টি,ঊনসত্তর,সত্তর,একাত্তর,বাহাত্তর,তিয়াত্তর,চুয়াত্তর,পঁচাত্তর,ছিয়াত্তর,সাতাত্তর,আটাত্তর,ঊনআশি,আশি,একাশি,বিরাশি,তিরাশি,চুরাশি,পঁচাশি,ছিয়াশি,সাতাশি,অষ্টাশি,ঊননব্বই,নব্বই,একানব্বই,বিরানব্বই,তিরানব্বই,চুরানব্বই,পঁচানব্বই,ছিয়ানব্বই,সাতানব্বই,আটানব্বই,নিরানব্বই'.split(',');
-var S={days:10,com:0,theme:'',filter:'সব',mode:'a',price:false,open:{},items:[],history:[]},HL=[{name:'',qty:'',price:''}];
+var S={days:10,com:0,theme:'',su:0,dead:{},filter:'সব',mode:'a',price:false,open:{},items:[],history:[]},HL=[{name:'',qty:'',price:''}];
 var $=function(i){return document.getElementById(i)};
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -142,25 +143,45 @@ function net(){return Math.round(sub()*(1-S.com/100))}
 
 var ready=false,st,bt,dirty=false,touched=false,upd=0,busy=false,CFG={url:'',key:'',linked:false},LK='medpwa-v1';
 function seed(){var D=[['নিজ','Tofacit xr',1,60,1],['নিজ','Salazine 500mg',4,5.2,1],['বাবা','Pantobex 20mg',2],['বাবা','Odrel 75',1],['বাবা','Atasin 40mg',1],['বাবা','Metazine MR 35mg',2],['বাবা','Nitrin SR 2.6mg',1],['বাবা','Arbitel Plus 40mg',1],['বাবা','Cardizem 30mg',2],['বাবা','Monocast 10mg',1],['মা','Lijenta M 2.5/500mg',1,13,1],['মা','Mirotiv 5mg',1,20,1],['মা','Sanbur 30mg',1,12,1],['ইমন','Suba I 65mg',1],['ইমন','Alcet 5mg',2],['ইমন','Clindax B gel',1,0,0,1]];
-S.items=D.map(function(r){return mk(r[0],r[1],r[2],r[3],!!r[4],r[5])})}
-function persist(){try{localStorage.setItem(LK,JSON.stringify({d:{days:S.days,com:S.com,theme:S.theme,items:S.items,history:S.history},upd:upd,dirty:dirty,t:touched,cfg:CFG}))}catch(e){}}
+S.items=D.map(function(r){var x=mk(r[0],r[1],r[2],r[3],!!r[4],r[5]);x.id=hid(r[0]+'|'+r[1]);x.u=0;return x})}
+function hid(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'n'+(h>>>0).toString(36)}
+var snap={},hsnap={},ssnap='',ver=0;
+function snapAll(){snap={};hsnap={};S.items.forEach(function(x){var c=Object.assign({},x);delete c.u;snap[x.id]=JSON.stringify(c)});S.history.forEach(function(e){hsnap[e.id]=1});ssnap=[S.days,S.com,S.theme].join('|')}
+// আসলেই কিছু বদলালে তবেই "বদল" ধরা হয় (শুধু দেখা বা ট্যাপ করলে নয়)
+function detect(){var now=Date.now(),ch=false,ids={},hs={};
+S.items.forEach(function(x){ids[x.id]=1;var c=Object.assign({},x);delete c.u;var j=JSON.stringify(c);if(snap[x.id]!==j){x.u=now;snap[x.id]=j;ch=true}});
+Object.keys(snap).forEach(function(k){if(!ids[k]){S.dead[k]=now;delete snap[k];ch=true}});
+S.history.forEach(function(e){hs[e.id]=1;if(!hsnap[e.id]){hsnap[e.id]=1;ch=true}});
+Object.keys(hsnap).forEach(function(k){if(!hs[k]){S.dead[k]=now;delete hsnap[k];ch=true}});
+var s=[S.days,S.com,S.theme].join('|');if(s!==ssnap){ssnap=s;S.su=now;ch=true}
+if(ch)ver++;return ch}
+function dobj(){return{days:S.days,com:S.com,theme:S.theme,su:S.su,items:S.items,history:S.history,dead:S.dead}}
+function sigD(d){return JSON.stringify([d.days,d.com||0,d.theme||'',d.su||0,(d.items||[]).map(function(x){return x.id+':'+(x.u||0)}).sort(),(d.history||[]).map(function(e){return e.id}).sort(),Object.keys(d.dead||{}).sort()])}
+// দুই ডিভাইসের বদল মেলানো: প্রতিটি ঔষধের সর্বশেষ বদলটাই থাকে, কিছু হারায় না
+function mergeD(r){var dead=Object.assign({},S.dead);Object.keys(r.dead||{}).forEach(function(k){if((dead[k]||0)<r.dead[k])dead[k]=r.dead[k]});
+var m={};S.items.concat(r.items||[]).forEach(function(x){var o=m[x.id];if(!o||(x.u||0)>(o.u||0))m[x.id]=x});
+S.items=Object.keys(m).map(function(k){return m[k]}).filter(function(x){return !((dead[x.id]||0)>(x.u||0))});
+var hm={};S.history.concat(r.history||[]).forEach(function(e){hm[e.id]=e});S.history=Object.keys(hm).map(function(k){return hm[k]}).filter(function(e){return !dead[e.id]});
+if((r.su||0)>(S.su||0)){S.days=r.days||10;S.com=r.com||0;S.theme=r.theme||'';S.su=r.su}S.dead=dead}
+function persist(){try{localStorage.setItem(LK,JSON.stringify({d:{days:S.days,com:S.com,theme:S.theme,su:S.su,dead:S.dead,items:S.items,history:S.history},dirty:dirty,t:touched,mig:1,cfg:CFG}))}catch(e){}}
 function setStatus(t){$('st').textContent=t}
 function status(){setStatus(!CFG.url?'ℹ শুধু এই ডিভাইসে সংরক্ষিত। ⚙ চেপে গুগল শিট যুক্ত করুন':!navigator.onLine?'⚠ অফলাইন — বদল জমা আছে, নেট পেলে সিংক হবে':dirty?'সিংক বাকি…':'✓ গুগল শিটের সাথে সিংক হয়েছে')}
 function load(){var r=null;try{r=JSON.parse(localStorage.getItem(LK))}catch(e){}
-if(r&&r.d){S.days=r.d.days;S.com=r.d.com||0;S.theme=r.d.theme||'';S.items=r.d.items;S.history=r.d.history||[];upd=r.upd||0;dirty=!!r.dirty;touched=!!r.t;CFG=r.cfg||CFG}else{seed();upd=Date.now();dirty=true}
-$('cu').value=CFG.url;$('ck').value=CFG.key;init();persist();sync()}
+if(r&&r.d){S.days=r.d.days;S.com=r.d.com||0;S.theme=r.d.theme||'';S.items=r.d.items||[];S.history=r.d.history||[];S.dead=r.d.dead||{};S.su=r.d.su||0;dirty=!!r.dirty;touched=!!r.t;CFG=r.cfg||CFG;
+if(!r.mig){var used={};S.items.forEach(function(x){var i=0,id=hid(x.member+'|'+x.name);while(used[id])id=hid(x.member+'|'+x.name+'#'+(++i));used[id]=1;x.id=id})}}else{seed()}
+$('cu').value=CFG.url;$('ck').value=CFG.key;snapAll();init();persist();sync()}
 function init(){$('aMember').innerHTML=opts(M);$('aUnit').innerHTML=opts(U);$('days').value=S.days;$('com').value=S.com||'';$('mode').value=S.mode;$('pr').checked=!!S.price;$('hd').value=today();
 theme();render();renderHL();renderH();ready=true;status()}
-function save(){if(!ready)return;upd=Date.now();dirty=true;touched=true;persist();status();clearTimeout(st);st=setTimeout(sync,1500)}
+function save(){if(!ready)return;if(!detect())return;dirty=true;touched=true;persist();status();clearTimeout(st);st=setTimeout(sync,1500)}
 function api(action,extra){var b=Object.assign({key:CFG.key,action:action},extra||{});
 return fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'ব্যর্থ');return j})}
-function applyS(d,sv){S.days=d.days;S.com=d.com||0;S.theme=d.theme||'';S.items=d.items;S.history=d.history||[];upd=sv;dirty=false;ready=false;init()}
-function sync(){if(!CFG.url||!CFG.key||!navigator.onLine||busy||!ready)return;busy=true;setStatus('সিংক হচ্ছে…');
-api('get').then(function(j){var sv=j.updatedAt||0,first=!CFG.linked,has=j.data.items.length,pull=!dirty&&(sv>upd||(first&&has));
-if(first&&has&&dirty)pull=!touched||!confirm('এই ডিভাইসের তালিকা দিয়ে গুগল শিটের তালিকা বদলে দেবেন?\n\nOK = এই ডিভাইসের তালিকা রাখুন\nCancel = গুগল শিটের তালিকা নিন');
-if(pull){applyS(j.data,sv);return}
-if(dirty){var u=upd;return api('save',{data:{days:S.days,com:S.com,theme:S.theme,items:S.items,history:S.history,updatedAt:u}}).then(function(){if(upd===u)dirty=false;clearTimeout(bt);bt=setTimeout(function(){api('backup').catch(function(){})},12000)})}
-}).then(function(){busy=false;CFG.linked=true;persist();status();if(dirty)st=setTimeout(sync,1500)},function(e){busy=false;setStatus('সিংক হয়নি: '+(e&&e.message||e)+' — পরে আবার চেষ্টা হবে')})}
+function applyS(r){S.days=r.days||10;S.com=r.com||0;S.theme=r.theme||'';S.su=r.su||0;S.items=r.items||[];S.history=r.history||[];S.dead=r.dead||{};snapAll();dirty=false;ready=false;init()}
+function sync(){if(!CFG.url||!CFG.key||!navigator.onLine||busy||!ready)return;busy=true;setStatus('সিংক হচ্ছে…');if(detect())persist();var v0=ver;
+api('get').then(function(j){var r=j.data||{},first=!CFG.linked,has=(r.items||[]).length;
+if(first&&has&&(!touched||!confirm('এই ডিভাইসের তালিকা দিয়ে গুগল শিটের তালিকা বদলে দেবেন?\n\nOK = এই ডিভাইসের তালিকা রাখুন\nCancel = গুগল শিটের তালিকা নিন'))){applyS(r);return}
+var pre=sigD(dobj());mergeD(r);snapAll();if(sigD(dobj())!==pre){ready=false;init()}
+if(sigD(dobj())!==sigD(r)){return api('save',{data:Object.assign(dobj(),{updatedAt:Date.now()})}).then(function(){clearTimeout(bt);bt=setTimeout(function(){api('backup').catch(function(){})},12000)})}
+}).then(function(){busy=false;CFG.linked=true;if(ver===v0)dirty=false;persist();status();if(dirty)st=setTimeout(sync,1500)},function(e){busy=false;setStatus('সিংক হয়নি: '+(e&&e.message||e)+' — পরে আবার চেষ্টা হবে')})}
 window.addEventListener('online',sync);window.addEventListener('offline',status);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
 $('gr').addEventListener('click',function(){$('sc').hidden=!$('sc').hidden});
@@ -206,7 +227,7 @@ rowUpd(c);summary()});
 $('list').addEventListener('change',function(e){var f=e.target.dataset.f,c=find(e.target);if(!c||!c.it)return;
 if(f==='on'){c.it.on=e.target.checked;render()}else if(f==='member'){c.it.member=e.target.value;render()}else if(f==='unit'){c.it.unit=e.target.value;rowUpd(c);summary()}});
 $('list').addEventListener('click',function(e){
-if(e.target.id==='seedBtn'){seed();upd=Date.now();render();save();return}
+if(e.target.id==='seedBtn'){seed();render();save();return}
 var a=e.target.closest('[data-act]');if(!a)return;var c=find(a);if(!c)return;
 if(a.dataset.act==='pr'){plook(c.it.name,c.it.id);return}
 if(a.dataset.act==='del'){S.items=S.items.filter(function(x){return x!==c.it});delete S.open[c.it.id]}else S.open[c.it.id]=!S.open[c.it.id];render()});
@@ -253,6 +274,14 @@ api('price',{q:q.trim()}).then(function(j){PR=j.rows||[];b.innerHTML=(PR.length?
 $('aPr').addEventListener('click',function(){plook($('aName').value,'new')});
 $('prr').addEventListener('click',function(e){var i=e.target.dataset.i;if(i==null)return;$('prr').hidden=true;if(i==='x')return;var r=PR[+i];
 if(PT==='new'){$('aName').value=(r.name+' '+r.strength).trim();if(r.unit)$('aRate').value=r.unit}else{var it=S.items.filter(function(x){return x.id===PT})[0];if(it&&r.unit){it.rate=r.unit;render();save()}}toast(r.unit?'দাম বসেছে: ৳'+r.unit:'দাম পাওয়া যায়নি, নিজে লিখুন')});
+
+// ব্যাকআপ থেকে ফিরিয়ে আনা
+$('rst').addEventListener('click',function(){if(!CFG.url||!navigator.onLine){toast('নেট ও গুগল শিটের সংযোগ লাগবে');return}api('blist').then(function(j){$('rsl').innerHTML=j.list.map(function(b){return '<option value="'+b.id+'">'+b.name.replace(/-(\d\d)$/,' · $1 টা')+'</option>'}).join('')||'<option value="">কোনো ব্যাকআপ নেই</option>';$('rsb').hidden=false},function(e){toast('তালিকা আনা যায়নি: '+e.message)})});
+$('rsg').addEventListener('click',function(){var id=$('rsl').value;if(!id||!confirm('এই ব্যাকআপের তালিকা ফিরিয়ে আনবেন? এখনকার তালিকা বদলে যাবে।'))return;
+api('bget',{id:id}).then(function(j){return api('get').then(function(c){var b=j.data,now=Date.now(),keep={};(b.items||[]).forEach(function(x){x.u=now;keep[x.id]=1});(b.history||[]).forEach(function(e){keep[e.id]=1});
+var dead={};[].concat(S.items,S.history,c.data.items||[],c.data.history||[]).forEach(function(x){if(!keep[x.id])dead[x.id]=now});
+S.days=b.days||10;S.com=b.com||0;S.theme=b.theme||'';S.su=now;S.items=b.items||[];S.history=b.history||[];S.dead=Object.assign({},S.dead,dead);
+snapAll();ready=false;init();dirty=true;touched=true;persist();sync()})}).then(function(){toast('ফিরিয়ে আনা হয়েছে')},function(e){toast('ফিরানো যায়নি: '+e.message)})});
 
 load();
 </script>
